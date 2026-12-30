@@ -4,45 +4,64 @@ return {
 	build = ":TSUpdate",
 	config = function()
 		require("nvim-treesitter").setup()
+
 		require("nvim-treesitter").install({
-			"c",
-			"html",
-			"css",
-			"lua",
+			-- JavaScript / TypeScript / React / Next.js / Express
+			"javascript",
 			"typescript",
 			"tsx",
-			"javascript",
+
+			-- Astro / Svelte
+			"astro",
+			"svelte",
+
+			-- Rust / C / C++ / Go
+			"rust",
+			"c",
+			"cpp",
+			"go",
+
+			-- Web
+			"html",
+			"css",
+			"json",
+
+			-- Configuración y documentación
+			"lua",
+			"vim",
+			"vimdoc",
+			"bash",
 			"markdown",
 			"markdown_inline",
-			"java",
-			"svelte",
-			"astro",
-			"go",
-			"bash",
-			"json",
-			"qmljs",
+			"toml",
+			"yaml",
 		})
+
 		vim.api.nvim_create_autocmd("FileType", {
 			pattern = {
-				"c",
-				"html",
-				"css",
-				"lua",
-				"typescript",
-				"typescriptreact",
 				"javascript",
 				"javascriptreact",
-				"markdown",
-				"svelte",
+				"typescript",
+				"typescriptreact",
 				"astro",
+				"svelte",
+				"rust",
+				"c",
+				"cpp",
 				"go",
-				"bash",
+				"html",
+				"css",
 				"json",
-				"qmljs",
-				"java",
+				"lua",
+				"vim",
+				"vimdoc",
+				"sh",
+				"markdown",
+				"toml",
+				"yaml",
 			},
-			callback = function()
-				vim.treesitter.start()
+			callback = function(args)
+				pcall(vim.treesitter.start, args.buf)
 			end,
 		})
 	end,

@@ -1,74 +1,97 @@
-vim.cmd("let mapleader = ' '")
+-- =============================================================================
+-- LEADER
+-- =============================================================================
+vim.g.mapleader = " "
+vim.g.maplocalleader = " "
 
--------------------------------------------------
+local map = vim.keymap.set
+
+-- =============================================================================
+-- SAVE
+-- =============================================================================
+map("n", "<C-s>", "<cmd>w<CR>", { desc = "Save file" })
+map("i", "<C-s>", "<Esc><cmd>w<CR>", { desc = "Save file" })
+
+-- =============================================================================
 -- FILE EXPLORER (Neo-tree)
--------------------------------------------------
--- Usamos las llamadas recomendadas de Lua que configuramos previamente
-vim.keymap.set("n", "<C-n>", "<cmd>Neotree toggle<cr>", { desc = "Toggle file explorer" })
-vim.keymap.set("n", "<leader>e", "<cmd>Neotree focus<cr>", { desc = "Focus file explorer" })
+-- =============================================================================
+map("n", "<C-n>", "<cmd>Neotree toggle<CR>", { desc = "Toggle explorer" })
+map("n", "<leader>e", "<cmd>Neotree focus<CR>", { desc = "Focus explorer" })
 
--------------------------------------------------
+-- =============================================================================
 -- TELESCOPE
--------------------------------------------------
-vim.keymap.set("n", "<leader>ff", ":Telescope find_files<CR>", { desc = "Find files" })
-vim.keymap.set("n", "<leader>fw", ":Telescope live_grep<CR>", { desc = "Find text (live grep)" })
-vim.keymap.set("n", "<leader>of", ":Telescope oldfiles<CR>", { desc = "Recent files" })
-vim.keymap.set("n", "<leader>fc", ":Telescope colorscheme<CR>", { desc = "Change colorscheme" })
-vim.keymap.set("n", "<leader>lp", ":Telescope lsp_document_symbols<CR>", { desc = "LSP document symbols" })
+-- =============================================================================
+map("n", "<leader>ff", "<cmd>Telescope find_files<CR>", { desc = "Find files" })
+map("n", "<leader>fw", "<cmd>Telescope live_grep<CR>", { desc = "Find text" })
+map("n", "<leader>of", "<cmd>Telescope oldfiles<CR>", { desc = "Recent files" })
+map("n", "<leader>fc", "<cmd>Telescope colorscheme<CR>", { desc = "Colorscheme" })
+map("n", "<leader>lp", "<cmd>Telescope lsp_document_symbols<CR>", { desc = "Document symbols" })
 
--------------------------------------------------
+-- =============================================================================
 -- BUFFERS (Barbar)
--------------------------------------------------
-vim.keymap.set("n", "<tab>", ":BufferNext<CR>", { desc = "Next buffer" })
-vim.keymap.set("n", "<S-tab>", ":BufferPrevious<CR>", { desc = "Previous buffer" })
-vim.keymap.set("n", "<leader>x", ":BufferClose<CR>", { desc = "Close buffer" })
+-- =============================================================================
+map("n", "<Tab>", "<cmd>BufferNext<CR>", { desc = "Next buffer" })
+map("n", "<S-Tab>", "<cmd>BufferPrevious<CR>", { desc = "Previous buffer" })
+map("n", "<leader>x", "<cmd>BufferClose<CR>", { desc = "Close buffer" })
 
-------------------------------------------------
+-- =============================================================================
+-- WINDOWS
+-- =============================================================================
+map("n", "<leader>w", "<C-w>w", { desc = "Next window" })
+map("n", "<leader>q", "<cmd>close<CR>", { desc = "Close window" })
+
+-- =============================================================================
 -- COMMENTS
--------------------------------------------------
-vim.keymap.set("n", "<leader>/", "gcc", { remap = true, desc = "Toggle comment" })
+-- =============================================================================
+map("n", "<leader>/", "gcc", { remap = true, desc = "Toggle comment" })
 
--------------------------------------------------
+-- =============================================================================
 -- TEXT SELECTION
--------------------------------------------------
-vim.keymap.set("n", "<C-a>", "ggVG", { desc = "Select all" })
+-- =============================================================================
+map("n", "<C-a>", "ggVG", { desc = "Select all" })
 
--------------------------------------------------
+-- =============================================================================
 -- LIVE PREVIEW
--------------------------------------------------
-local lp_open = false
-vim.keymap.set("n", "<leader>lv", function()
-	if lp_open then
+-- =============================================================================
+local preview_open = false
+
+map("n", "<leader>lv", function()
+	if preview_open then
 		vim.cmd("LivePreview close")
 	else
 		vim.cmd("LivePreview start")
 	end
-	lp_open = not lp_open
-end, { desc = "Toggle Live Preview" })
 
--------------------------------------------------
--- TOGGLETERM (Terminal Integrada)
--------------------------------------------------
-vim.keymap.set("n", "<leader>tr", ":ToggleTerm<CR>", { desc = "Toggle terminal (default)" })
-vim.keymap.set("n", "<leader>ts", ":ToggleTerm direction=horizontal<CR>", { desc = "Terminal horizontal" })
-vim.keymap.set("n", "<leader>tv", ":ToggleTerm direction=vertical size=88<CR>", { desc = "Terminal vertical" })
-vim.keymap.set("n", "<leader>tf", ":ToggleTerm direction=float<CR>", { desc = "Terminal flotante" })
+	preview_open = not preview_open
+end, { desc = "Toggle live preview" })
 
--- Terminales numeradas
-vim.keymap.set("n", "<leader>t1", ":1ToggleTerm<CR>", { desc = "Terminal 1" })
-vim.keymap.set("n", "<leader>t2", ":2ToggleTerm<CR>", { desc = "Terminal 2" })
-vim.keymap.set("n", "<leader>t3", ":3ToggleTerm<CR>", { desc = "Terminal 3" })
+-- =============================================================================
+-- TOGGLETERM
+-- =============================================================================
+map("n", "<leader>tr", "<cmd>ToggleTerm<CR>", { desc = "Toggle terminal" })
+map("n", "<leader>ts", "<cmd>ToggleTerm direction=horizontal<CR>", { desc = "Horizontal terminal" })
+map("n", "<leader>tv", "<cmd>ToggleTerm direction=vertical size=88<CR>", { desc = "Vertical terminal" })
+map("n", "<leader>tf", "<cmd>ToggleTerm direction=float<CR>", { desc = "Floating terminal" })
 
--- Keymaps dentro del modo terminal
+map("n", "<leader>t1", "<cmd>1ToggleTerm<CR>", { desc = "Terminal 1" })
+map("n", "<leader>t2", "<cmd>2ToggleTerm<CR>", { desc = "Terminal 2" })
+map("n", "<leader>t3", "<cmd>3ToggleTerm<CR>", { desc = "Terminal 3" })
+
+-- =============================================================================
+-- TERMINAL KEYMAPS
+-- =============================================================================
 vim.api.nvim_create_autocmd("TermOpen", {
-	pattern = "term://*toggleterm#*",
-	callback = function()
-		local opts = { buffer = 0 }
-		vim.keymap.set("t", "<esc>", [[<C-\><C-n>]], opts)
-		vim.keymap.set("t", "jk", [[<C-\><C-n>]], opts)
-		vim.keymap.set("t", "<C-h>", [[<Cmd>wincmd h<CR>]], opts)
-		vim.keymap.set("t", "<C-j>", [[<Cmd>wincmd j<CR>]], opts)
-		vim.keymap.set("t", "<C-k>", [[<Cmd>wincmd k<CR>]], opts)
-		vim.keymap.set("t", "<C-l>", [[<Cmd>wincmd l<CR>]], opts)
+	group = vim.api.nvim_create_augroup("TerminalKeymaps", { clear = true }),
+	pattern = "term://*",
+	callback = function(args)
+		local opts = { buffer = args.buf }
+
+		map("t", "<Esc>", [[<C-\><C-n>]], opts)
+		map("t", "jk", [[<C-\><C-n>]], opts)
+
+		map("t", "<C-h>", [[<Cmd>wincmd h<CR>]], opts)
+		map("t", "<C-j>", [[<Cmd>wincmd j<CR>]], opts)
+		map("t", "<C-k>", [[<Cmd>wincmd k<CR>]], opts)
+		map("t", "<C-l>", [[<Cmd>wincmd l<CR>]], opts)
 	end,
 })

@@ -18,24 +18,22 @@ return {
 				width = 25, -- Compact width layout
 			},
 			filesystem = {
-				-- Synchronizes the visual sidebar workspace tree with the active editor directory
 				bind_to_cwd = true,
+				use_libuv_file_watcher = true,
 
 				follow_current_file = {
-					enabled = true, -- The tree focuses on your currently active open buffer file
-					leave_dirs_open = false,
+					enabled = true,
 				},
+
 				filtered_items = {
-					visible = false,
+					visible = true,
 					hide_dotfiles = false,
-					hide_gitignored = true,
-					never_show = { ".git" },
+					hide_gitignored = false,
 				},
 			},
 		})
 
 		-- Safe custom keymap binding interface
 		-- Uses 'Neotree toggle' to cleanly open or close the explorer window with Space + e
-		vim.keymap.set("n", "<leader>e", "<cmd>Neotree toggle<cr>", { desc = "Toggle Neo-tree" })
 	end,
 }

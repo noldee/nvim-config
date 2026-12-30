@@ -1,28 +1,41 @@
 return {
 	"nvim-telescope/telescope.nvim",
-	dependencies = { "nvim-lua/plenary.nvim" },
+	dependencies = {
+		"nvim-lua/plenary.nvim",
+	},
 	config = function()
 		require("telescope").setup({
 			defaults = {
-				-- ✅ Globally hide .git and other annoying folders
 				file_ignore_patterns = {
-					"^%.git/", -- everything inside .git/
-					"node_modules/", -- optional
-					"%.lock", -- optional (lazy-lock.json kept visible though)
+					"^%.git/",
+					"node_modules/",
+					"%.next/",
+					"dist/",
+					"build/",
 				},
 				layout_config = {
-					horizontal = { preview_cutoff = 0 },
+					horizontal = {
+						preview_cutoff = 0,
+					},
 				},
 			},
 			pickers = {
-				colorscheme = { enable_preview = true },
+				colorscheme = {
+					enable_preview = true,
+				},
 				find_files = {
-					hidden = true, -- show dotfiles like .env
-					-- no_ignore removed ✅
+					hidden = true,
 				},
 				live_grep = {
-					additional_args = function(_)
-						return { "--hidden" } -- no --no-ignore ✅
+					additional_args = function()
+						return {
+							"--hidden",
+							"--glob=!**/.git/**",
+							"--glob=!**/node_modules/**",
+							"--glob=!**/.next/**",
+							"--glob=!**/dist/**",
+							"--glob=!**/build/**",
+						}
 					end,
 				},
 			},

@@ -9,10 +9,10 @@ return {
 		top_down = true,
 		max_width = 60,
 		icons = {
-			ERROR = "",
-			WARN = "",
-			INFO = "",
-			DEBUG = "",
+			ERROR = " ",
+			WARN = " ",
+			INFO = " ",
+			DEBUG = " ",
 			TRACE = "✎",
 		},
 	},
@@ -20,7 +20,5 @@ return {
 		local notify = require("notify")
 		notify.setup(opts)
 		vim.notify = notify
-
-		notify("Welcome Back Sr 7w7", "info", { title = "Neovim" })
 	end,
 }

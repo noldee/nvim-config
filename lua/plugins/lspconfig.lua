@@ -1,28 +1,31 @@
 return {
 	{
 		"mason-org/mason.nvim",
-		config = function()
-			require("mason").setup({
-				ui = {
-					icons = {
-						package_installed = "✓",
-						package_pending = "➜",
-						package_uninstalled = "✗",
-					},
+		cmd = "Mason",
+		opts = {
+			ui = {
+				icons = {
+					package_installed = "✓",
+					package_pending = "➜",
+					package_uninstalled = "✗",
 				},
-			})
-		end,
+			},
+		},
 	},
+
 	{
 		"mason-org/mason-lspconfig.nvim",
-		dependencies = { "mason-org/mason.nvim", "neovim/nvim-lspconfig" },
+		dependencies = {
+			"mason-org/mason.nvim",
+			"neovim/nvim-lspconfig",
+		},
 		opts = {
 			ensure_installed = {
 				"lua_ls",
 				"clangd",
 				"rust_analyzer",
+				"gopls",
 				"vtsls",
-				"denols",
 				"tailwindcss",
 				"marksman",
 				"astro",
@@ -32,34 +35,24 @@ return {
 				"eslint",
 				"jsonls",
 				"prismals",
-				"jdtls",
-				"vue-language_server",
 			},
-			automatic_enable = false, -- lo habilitamos nosotros manualmente abajo
+			automatic_enable = false,
 		},
 	},
+
 	{
 		"neovim/nvim-lspconfig",
+		dependencies = {
+			"hrsh7th/cmp-nvim-lsp",
+		},
 		config = function()
-			local capabilities = require("cmp_nvim_lsp").default_capabilities()
+			local capabilities =
+			    require("cmp_nvim_lsp").default_capabilities()
 
-			-- helper: existe deno.json/deno.jsonc en el proyecto?
-			local function has_deno_config(bufnr)
-				return vim.fs.find({ "deno.json", "deno.jsonc" }, {
-					path = vim.api.nvim_buf_get_name(bufnr),
-					upward = true,
-				})[1] ~= nil
-			end
-
-			-- ✅ Configuración MODERADA de inlay hints (estilo LazyVim)
 			local ts_inlay_hints = {
-				includeInlayParameterNameHints = "literals", -- solo parámetros literales
-				includeInlayParameterNameHintsWhenArgumentMatchesName = false,
+				includeInlayParameterNameHints = "literals",
 				includeInlayFunctionParameterTypeHints = true,
-				includeInlayVariableTypeHints = false, -- ❌ sin tipos de variables (menos ruido)
-				includeInlayVariableTypeHintsWhenTypeMatchesName = false,
 				includeInlayPropertyDeclarationTypeHints = true,
-				includeInlayFunctionLikeReturnTypeHints = false, -- ❌ sin tipo de retorno
 				includeInlayEnumMemberValueHints = true,
 			}
 
@@ -69,16 +62,17 @@ return {
 						Lua = {
 							runtime = {
 								version = "LuaJIT",
-								path = { "lua/?.lua", "lua/?/init.lua" },
 							},
 							workspace = {
 								checkThirdParty = false,
 								library = {
-									vim.env.VIMRUNTIME, -- ✅ runtime de Neovim
-									vim.fn.expand("~/.config/nvim"), -- ✅ tu propia config
+									vim.env.VIMRUNTIME,
+									vim.fn.expand("~/.config/nvim"),
 								},
 							},
-							diagnostics = { globals = { "vim" } },
+							diagnostics = {
+								globals = { "vim" },
+							},
 							hint = { enable = true },
 							telemetry = { enable = false },
 						},
@@ -86,8 +80,13 @@ return {
 				},
 
 				clangd = {
-					cmd = { "clangd", "--inlay-hints", "--header-insertion=iwyu" },
+					cmd = {
+						"clangd",
+						"--inlay-hints",
+						"--header-insertion=iwyu",
+					},
 				},
+
 				rust_analyzer = {
 					settings = {
 						["rust-analyzer"] = {
@@ -100,7 +99,9 @@ return {
 						},
 					},
 				},
-				-- vtsls: para Node/Bun/NestJS/etc (NO para proyectos Deno)
+
+				gopls = {},
+
 				vtsls = {
 					filetypes = {
 						"javascript",
@@ -109,37 +110,18 @@ return {
 						"typescriptreact",
 					},
 					settings = {
-						typescript = { inlayHints = ts_inlay_hints },
-						javascript = { inlayHints = ts_inlay_hints },
-					},
-					on_new_config = function(config, root_dir)
-						-- si hay deno.json en el root, no arranques vtsls
-						if has_deno_config(vim.api.nvim_get_current_buf()) then
-							config.enabled = false
-						end
-					end,
-				},
-				-- denols: solo para proyectos Deno
-				denols = {
-					root_dir = function(bufnr, on_dir)
-						local found = vim.fs.find({ "deno.json", "deno.jsonc" }, {
-							path = vim.api.nvim_buf_get_name(bufnr),
-							upward = true,
-						})[1]
-						if found then
-							on_dir(vim.fs.dirname(found))
-						end
-					end,
-					settings = {
-						deno = {
-							enable = true,
-							lint = true,
-							unstable = true,
+						typescript = {
+							inlayHints = ts_inlay_hints,
+						},
+						javascript = {
+							inlayHints = ts_inlay_hints,
 						},
 					},
 				},
+
 				tailwindcss = {},
 				marksman = {},
+
 				astro = {
 					init_options = {
 						typescript = {
@@ -149,23 +131,13 @@ return {
 						},
 					},
 				},
+
 				svelte = {},
 				html = {},
 				eslint = {},
 				jsonls = {},
 				prismals = {},
-				jdtls = {
-					cmd = {
-						"jdtls",
-						"--jvm-arg=-Xms128m",
-						"--jvm-arg=-Xmx512m",
-					},
-				},
-				qmlls = {
-					cmd = { "qmlls6" },
-					filetypes = { "qml", "qmljs" },
-					single_file_support = true,
-				},
+
 				emmet_language_server = {
 					filetypes = {
 						"html",
@@ -176,7 +148,6 @@ return {
 						"typescript",
 						"typescriptreact",
 						"svelte",
-						"vue",
 					},
 				},
 			}
@@ -185,6 +156,7 @@ return {
 				config.capabilities = capabilities
 				vim.lsp.config(server, config)
 			end
+
 			vim.lsp.enable(vim.tbl_keys(servers))
 		end,
 	},

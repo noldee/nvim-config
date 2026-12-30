@@ -1,22 +1,19 @@
 -- =============================================================================
--- 1. DISABLE NETRW (Prevents conflicts with Neo-tree in Neovim 0.11+)
+-- CORE
 -- =============================================================================
 vim.g.loaded_netrw = 1
 vim.g.loaded_netrwPlugin = 1
 
--- =============================================================================
--- 2. BASE CONFIGURATIONS AND PREFERENCES
--- =============================================================================
 require("keymaps")
 require("preferences")
 require("config.options")
 
 -- =============================================================================
--- 3. LAZY.NVIM BOOTSTRAP (Plugin Manager)
+-- LAZY.NVIM
 -- =============================================================================
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
 
-if not (vim.uv or vim.loop).fs_stat(lazypath) then
+if not vim.uv.fs_stat(lazypath) then
 	local lazyrepo = "https://github.com/folke/lazy.nvim.git"
 
 	local out = vim.fn.system({
@@ -31,10 +28,8 @@ if not (vim.uv or vim.loop).fs_stat(lazypath) then
 	if vim.v.shell_error ~= 0 then
 		vim.api.nvim_echo({
 			{ "Failed to clone lazy.nvim:\n", "ErrorMsg" },
-			{ out, "WarningMsg" },
-			{ "\nPress any key to exit..." },
+			{ out,                            "WarningMsg" },
 		}, true, {})
-
 		vim.fn.getchar()
 		os.exit(1)
 	end
@@ -47,7 +42,7 @@ require("lazy").setup({
 })
 
 -- =============================================================================
--- 4. DIAGNOSTICS CONFIGURATION (LSP)
+-- DIAGNOSTICS
 -- =============================================================================
 vim.diagnostic.config({
 	virtual_text = {
@@ -66,37 +61,42 @@ vim.diagnostic.config({
 })
 
 -- =============================================================================
--- 5. AUTOMATIC EVENTS (Autocmds)
+-- LSP INLAY HINTS
 -- =============================================================================
-
--- Inlay hints (Inline parameter names/types for clear code readability)
 vim.api.nvim_create_autocmd("LspAttach", {
+	group = vim.api.nvim_create_augroup("LspInlayHints", {
+		clear = true,
+	}),
 	callback = function(args)
 		local client = vim.lsp.get_client_by_id(args.data.client_id)
 
 		if client and client:supports_method("textDocument/inlayHint") then
-			vim.lsp.inlay_hint.enable(true, { bufnr = args.buf })
+			vim.lsp.inlay_hint.enable(true, {
+				bufnr = args.buf,
+			})
 		end
 	end,
 })
 
 -- =============================================================================
--- 6. DIRECTORY ENTRY FIX
--- Automatically opens Neo-tree and syncs CWD on launch
+-- NEOTREE DIRECTORY OPEN
 -- =============================================================================
 vim.api.nvim_create_autocmd("BufEnter", {
-	group = vim.api.nvim_create_augroup("NeoTreeInitOnDir", { clear = true }),
+	group = vim.api.nvim_create_augroup("NeoTreeInitOnDir", {
+		clear = true,
+	}),
+	callback = function(args)
+		local bufname = vim.api.nvim_buf_get_name(args.buf)
 
-	callback = function()
-		local bufname = vim.api.nvim_buf_get_name(0)
+		if bufname == "" then
+			return
+		end
+
 		local stats = vim.uv.fs_stat(bufname)
 
 		if stats and stats.type == "directory" then
-			-- Update Neovim's global current working directory
 			vim.fn.chdir(bufname)
 
-			-- Schedule execution to let lazy.nvim complete plugin loads
-			-- and avoid visual errors
 			vim.schedule(function()
 				local ok, neotree = pcall(require, "neo-tree.command")
 

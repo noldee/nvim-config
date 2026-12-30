@@ -6,9 +6,11 @@ return {
 		{
 			"<leader>ft",
 			function()
-				require("conform").format({ async = true, lsp_fallback = true })
+				require("conform").format({
+					async = true,
+					lsp_format = "fallback",
+				})
 			end,
-			mode = "",
 			desc = "Format buffer",
 		},
 	},
@@ -18,9 +20,11 @@ return {
 			c = { "clang-format" },
 			cpp = { "clang-format" },
 			rust = { "rustfmt" },
+			go = { "gofmt" },
+
 			javascript = { "prettier" },
-			typescript = { "prettier" },
 			javascriptreact = { "prettier" },
+			typescript = { "prettier" },
 			typescriptreact = { "prettier" },
 			html = { "prettier" },
 			css = { "prettier" },
@@ -28,14 +32,12 @@ return {
 			markdown = { "prettier" },
 			astro = { "prettier" },
 			svelte = { "prettier" },
-			prisma = { "prismals" },
-			qml = { "qmlformat" },
-			-- java = { "google-java-format" },
-			java = { "jdtls" },
+
+			-- Java usa el formateador del LSP como alternativa.
 		},
 		format_on_save = {
 			timeout_ms = 1000,
-			lsp_fallback = true,
+			lsp_format = "fallback",
 		},
 	},
 }
